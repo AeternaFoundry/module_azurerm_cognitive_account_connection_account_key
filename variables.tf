@@ -45,6 +45,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cognitive_account_connection_account_keys : (
+        (v.account_key_key_vault_id == null) == (v.account_key_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both account_key_key_vault_id and account_key_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_account_connection_account_keys : (
         can(regex("^[a-zA-Z0-9][a-zA-Z0-9_-]{2,32}$", v.name))
       )
     ])
@@ -64,7 +72,7 @@ EOT
         contains(["AzureStorageAccount"], v.category)
       )
     ])
-    error_message = "must be one of: AzureStorageAccount"
+    error_message = "must be one of: \"AzureStorageAccount\""
   }
   validation {
     condition = alltrue([
